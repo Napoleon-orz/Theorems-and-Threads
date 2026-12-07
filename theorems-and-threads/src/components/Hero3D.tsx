@@ -318,30 +318,86 @@ type ShowcaseItem = {
 
 /**
  * Editorial terracotta-framed horizontal showcase band inspired by magazine spreads:
- * glides horizontally with page scroll and responds with 3D perspective depth on hover.
+ * supports touch swipe on mobile, click-drag & arrow controls on desktop,
+ * and gentle scroll-linked horizontal gliding.
  */
 export function EditorialShowcaseStrip({ posts }: { posts: PostMeta[] }) {
-  const stripRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const dragState = useRef({
+    active: false,
+    startX: 0,
+    startScrollLeft: 0,
+    moved: false,
+    manualPauseUntil: 0,
+  });
 
   useEffect(() => {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
     function onScroll() {
-      const el = stripRef.current;
-      if (!el) return;
-      const rect = el.getBoundingClientRect();
+      const track = trackRef.current;
+      if (!track) return;
+      if (dragState.current.active || Date.now() < dragState.current.manualPauseUntil) {
+        return;
+      }
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      if (maxScroll <= 0) return;
+
+      const rect = track.getBoundingClientRect();
       const viewportH = window.innerHeight || 800;
       const progress = (viewportH - rect.top) / (viewportH + rect.height);
       const clamped = Math.max(0, Math.min(1, progress));
-      const shift = (clamped - 0.5) * -56;
-      el.style.transform = `translate3d(${shift.toFixed(1)}px, 0, 0)`;
+      track.scrollLeft = clamped * maxScroll * 0.65;
     }
 
-    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  function slideBy(direction: -1 | 1) {
+    const track = trackRef.current;
+    if (!track) return;
+    dragState.current.manualPauseUntil = Date.now() + 4000;
+    const step = Math.max(260, track.clientWidth * 0.65);
+    track.scrollBy({ left: direction * step, behavior: "smooth" });
+  }
+
+  function onPointerDown(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType === "touch") {
+      dragState.current.manualPauseUntil = Date.now() + 4000;
+      return;
+    }
+    const track = trackRef.current;
+    if (!track) return;
+    dragState.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: track.scrollLeft,
+      moved: false,
+      manualPauseUntil: Date.now() + 4000,
+    };
+  }
+
+  function onPointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (!dragState.current.active) return;
+    const track = trackRef.current;
+    if (!track) return;
+    const dx = e.clientX - dragState.current.startX;
+    if (Math.abs(dx) > 6) dragState.current.moved = true;
+    track.scrollLeft = dragState.current.startScrollLeft - dx;
+  }
+
+  function onPointerUpOrLeave() {
+    dragState.current.active = false;
+  }
+
+  function onCardClick(e: React.MouseEvent) {
+    if (dragState.current.moved) {
+      e.preventDefault();
+      dragState.current.moved = false;
+    }
+  }
 
   const items: ShowcaseItem[] = [
     ...posts.map((post, idx) => ({
@@ -367,21 +423,46 @@ export function EditorialShowcaseStrip({ posts }: { posts: PostMeta[] }) {
       excerpt: "Exploring time dilation, world lines, and allegory.",
       formula: "P_t \\neq X_t",
     },
+    {
+      slug: posts[0]?.slug ?? "",
+      index: "∞",
+      category: "Notebook",
+      title: "Between Rigor & Wonder",
+      excerpt: "Testing ideas informally where unfinished questions are welcome.",
+      formula: "\\text{Inquiry}",
+    },
+    {
+      slug: posts[1]?.slug ?? posts[0]?.slug ?? "",
+      index: "∎",
+      category: "Threads",
+      title: "Open Reader Discussions",
+      excerpt: "Share counterexamples, proofs, and LaTeX reflections below each essay.",
+      formula: "Q.E.D.",
+    },
   ];
 
   if (posts.length === 0) return null;
 
   return (
-    <div className="perspective-stage overflow-hidden bg-accent px-4 py-5 sm:px-6 sm:py-6">
+    <div className="perspective-stage bg-accent py-5 sm:py-6">
       <div
-        ref={stripRef}
-        className="showcase-strip flex gap-3 sm:gap-4"
+        ref={trackRef}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUpOrLeave}
+        onPointerLeave={onPointerUpOrLeave}
+        onTouchStart={() => {
+          dragState.current.manualPauseUntil = Date.now() + 4000;
+        }}
+        className="showcase-strip no-scrollbar flex cursor-grab touch-pan-x snap-x snap-mandatory gap-3 overflow-x-auto px-4 active:cursor-grabbing sm:gap-4 sm:px-6"
       >
         {items.map((item, i) => (
           <Link
             key={`${item.index}-${i}`}
             href={item.slug ? `/articles/${item.slug}` : "/about"}
-            className="showcase-slice group flex min-w-[230px] flex-1 flex-col justify-between bg-paper p-5 text-ink sm:min-w-[250px] sm:p-6"
+            onClick={onCardClick}
+            draggable={false}
+            className="showcase-slice group flex w-[76vw] shrink-0 snap-start select-none flex-col justify-between bg-paper p-5 text-ink sm:w-[300px] sm:p-6 lg:w-[330px]"
           >
             <div>
               <div className="flex items-center justify-between font-sans text-[10px] font-semibold uppercase tracking-[0.2em] text-muted">
@@ -404,6 +485,28 @@ export function EditorialShowcaseStrip({ posts }: { posts: PostMeta[] }) {
             </div>
           </Link>
         ))}
+      </div>
+
+      <div className="mx-auto mt-3 flex max-w-6xl items-center justify-between px-4 font-sans text-[11px] uppercase tracking-[0.18em] text-paper/90 sm:px-6">
+        <span>Swipe or drag to explore</span>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => slideBy(-1)}
+            aria-label="Slide essays left"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-paper/35 text-sm transition-colors hover:bg-paper hover:text-ink"
+          >
+            ‹
+          </button>
+          <button
+            type="button"
+            onClick={() => slideBy(1)}
+            aria-label="Slide essays right"
+            className="flex h-7 w-7 items-center justify-center rounded-full border border-paper/35 text-sm transition-colors hover:bg-paper hover:text-ink"
+          >
+            ›
+          </button>
+        </div>
       </div>
     </div>
   );
