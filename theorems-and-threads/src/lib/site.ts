@@ -16,12 +16,12 @@ export const SITE = {
       : "http://localhost:3000"),
 };
 
-// Comments are powered by Giscus (https://giscus.app), which stores them in
-// your GitHub repository's "Discussions" tab. Fill in the four values below.
-// While any of them is empty, the comment section stays hidden.
+// Optional GitHub Discussions integration via Giscus (https://giscus.app).
+// When repo, repoId, and categoryId are all filled in, articles use Giscus;
+// while any of them is empty, the built-in 3D Threads comments section is active.
 export const COMMENTS = {
-  repo: "", // e.g. "yourusername/theorems-and-threads"
-  repoId: "", // e.g. "R_kgDO..."  (from giscus.app)
+  repo: "Napoleon-orz/Theorems-and-Threads",
+  repoId: "", // e.g. "R_kgDO..." (from giscus.app)
   category: "Announcements",
-  categoryId: "", // e.g. "DIC_kwDO..."  (from giscus.app)
+  categoryId: "", // e.g. "DIC_kwDO..." (from giscus.app)
 };

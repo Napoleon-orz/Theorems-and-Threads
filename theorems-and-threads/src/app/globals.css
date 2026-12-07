@@ -4,37 +4,148 @@
 @tailwind components;
 @tailwind utilities;
 
-/* ---------- 1. Colors (change these to re-theme the whole site) ---------- */
+/* ---------- 1. Warm Handcrafted Earth Palette ---------- */
 :root {
-  --paper: #fbfaf6;   /* page background */
-  --card: #ffffff;
-  --ink: #1c1c22;     /* main text */
-  --muted: #6b6b76;   /* secondary text */
-  --line: #e4e1d6;    /* borders and grid lines */
-  --accent: #3a4fd7;  /* links, highlights */
+  --paper: #faf7f2;   /* warm unbleached cream background */
+  --card: #f3ece1;    /* soft sand / vellum tint */
+  --ink: #2c2520;     /* warm espresso charcoal text */
+  --muted: #6f645a;   /* warm umber secondary text */
+  --line: #dfd5c5;    /* hairline sandstone borders */
+  --accent: #b3523b;  /* terracotta / burnt clay */
+  --sage: #5a7158;    /* muted organic sage green */
+  --shadow-color: 52, 40, 28;
 }
 
 .dark {
-  --paper: #12141a;
-  --card: #1a1d26;
-  --ink: #e9e9ee;
-  --muted: #9a9aa8;
-  --line: #2a2e3a;
-  --accent: #8ea0ff;
+  --paper: #0a0a0b;   /* deep obsidian black */
+  --card: #131315;    /* subtle onyx charcoal */
+  --ink: #f2eee6;     /* warm silk ivory */
+  --muted: #8b8882;   /* refined pewter */
+  --line: #232326;    /* crisp graphite hairline */
+  --accent: #cfa36e;  /* brushed champagne gold */
+  --sage: #8b9d88;    /* muted silver-sage */
+  --shadow-color: 0, 0, 0;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
 }
 
-/* ---------- 2. Graph-paper background (used on the home page) ---------- */
-.grid-paper {
-  background-image:
-    linear-gradient(to right, var(--line) 1px, transparent 1px),
-    linear-gradient(to bottom, var(--line) 1px, transparent 1px);
-  background-size: 32px 32px;
-  -webkit-mask-image: linear-gradient(to bottom, black 55%, transparent);
-  mask-image: linear-gradient(to bottom, black 55%, transparent);
+/* ---------- 2. Open Editorial 3D Depth & Motion ---------- */
+
+/* Subtle open 3D perspective for floating spatial elements */
+.perspective-stage {
+  perspective: 1200px;
+  transform-style: preserve-3d;
+}
+
+.float-3d {
+  --rx: 0deg;
+  --ry: 0deg;
+  --tz: 0px;
+  transform-style: preserve-3d;
+  transform: perspective(1000px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(var(--tz));
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+/* Editorial solid pill CTA (no boxy corners, crisp 3D tactile lift) */
+.editorial-pill {
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 8px 22px -10px rgba(var(--shadow-color), 0.45);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    background-color 180ms ease;
+}
+
+.editorial-pill:hover:not(:disabled) {
+  transform: translateY(-2px);
+  background: var(--accent);
+  box-shadow: 0 14px 28px -10px rgba(var(--shadow-color), 0.5);
+}
+
+.editorial-pill:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+/* Editorial hairline underline input (open, unboxed) */
+.editorial-input {
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  transition: border-color 180ms ease;
+}
+
+.editorial-input:focus {
+  outline: none;
+  border-bottom-color: var(--accent);
+}
+
+/* Editorial hover row lift in 3D space without a surrounding box */
+.editorial-row {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-row:hover {
+  transform: translate3d(6px, -2px, 0);
+}
+
+/* Animated hairline underline for links */
+.editorial-link {
+  position: relative;
+}
+
+.editorial-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-link:hover::after {
+  transform: scaleX(1);
+}
+
+/* Terracotta-framed horizontal showcase band (like editorial filmstrip) */
+.showcase-strip {
+  transform-style: preserve-3d;
+}
+
+.showcase-slice {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms ease;
+  box-shadow: 0 18px 36px -18px rgba(var(--shadow-color), 0.45);
+}
+
+.showcase-slice:hover {
+  transform: translate3d(0, -8px, 18px) rotateY(-3deg);
+  box-shadow: 0 28px 46px -16px rgba(var(--shadow-color), 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .float-3d,
+  .editorial-pill,
+  .editorial-row,
+  .showcase-slice {
+    transition: none;
+    transform: none !important;
+  }
 }
 
 /* ---------- 3. Article text (everything inside <div class="prose">) ---------- */
@@ -57,14 +168,13 @@ body {
   --tw-prose-td-borders: var(--line);
 }
 
-/* A blockquote ( > text ) becomes a "theorem box". */
+/* Open editorial theorem callout (clean left rule, no heavy box shadow) */
 .prose blockquote {
   font-style: normal;
   font-weight: 400;
-  background: color-mix(in srgb, var(--accent) 8%, transparent);
-  border-left: 3px solid var(--accent);
-  border-radius: 0 0.5rem 0.5rem 0;
-  padding: 0.5rem 1.25rem;
+  background: color-mix(in srgb, var(--card) 65%, transparent);
+  border-left: 2px solid var(--accent);
+  padding: 0.6rem 1.35rem;
 }
 .prose blockquote p:first-of-type::before,
 .prose blockquote p:last-of-type::after {
@@ -79,16 +189,18 @@ body {
 .prose :not(pre) > code {
   background: color-mix(in srgb, var(--ink) 7%, transparent);
   padding: 0.15em 0.35em;
-  border-radius: 0.25rem;
+  border-radius: 0.2rem;
   font-size: 0.85em;
 }
 .prose pre {
-  border: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
 }
 
-/* Long equations scroll sideways instead of breaking the page */
+/* Display math flows openly without a heavy box */
 .katex-display {
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 0.25rem 0;
+  padding: 0.5rem 0;
 }

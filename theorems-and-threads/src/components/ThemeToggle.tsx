@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 export function ThemeToggle() {
   const [dark, setDark] = useState<boolean | null>(null);
 
-  // After the page loads, check which theme is currently active
   useEffect(() => {
     setDark(document.documentElement.classList.contains("dark"));
   }, []);
@@ -23,9 +22,15 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label="Switch between light and dark mode"
-      className="h-9 w-9 rounded-full text-lg text-muted transition-colors hover:text-ink"
+      title={dark ? "Switch to light mode" : "Switch to dark mode"}
+      className="flex h-8 w-8 items-center justify-center text-base text-muted transition-colors hover:text-ink"
     >
-      {dark === null ? "" : dark ? "☀" : "☾"}
+      <span
+        className="inline-block transition-transform duration-300"
+        style={{ transform: dark ? "rotate(180deg)" : "rotate(0deg)" }}
+      >
+        {dark === null ? "·" : dark ? "☀" : "☾"}
+      </span>
     </button>
   );
 }

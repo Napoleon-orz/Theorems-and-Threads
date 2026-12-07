@@ -4,21 +4,70 @@ import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = { title: "About" };
 
+const PILLARS = [
+  {
+    num: "01",
+    title: "Rigorous proofs & lemmas",
+    body: "Unexpected discoveries in non-Euclidean geometry, high-dimensional probability, spectral theory, and pure algebra—fully rendered with LaTeX precision.",
+  },
+  {
+    num: "02",
+    title: "Stochastic & statistical musings",
+    body: "Algorithmic Kolmogorov complexity, Monte Carlo error limits, stochastic resonance, and the fuzzy boundary between determinism and true randomness.",
+  },
+  {
+    num: "03",
+    title: "Philosophical inquiries",
+    body: "Epistemology, synthetic foundations of logic, structural category theory, and discussions touching on the broader relationships between mathematics and reality.",
+  },
+  {
+    num: "04",
+    title: "Tossing around ideas",
+    body: "Curiosities, sparks noticed while reading, and informal thinking out loud on topics that deserve further exploration or remain beautiful mysteries.",
+  },
+];
+
+const STAGES = [
+  {
+    stage: "Stage A",
+    title: "Spark & sketch",
+    body: "A tidbit noticed while reading or an odd statistical property.",
+  },
+  {
+    stage: "Stage B",
+    title: "Thinking out loud",
+    body: "Tossing ideas around, numerical simulation, and informal notes.",
+  },
+  {
+    stage: "Stage C",
+    title: "Long-form post or perpetual puzzle",
+    body: "Some evolve into longer posts; others remain open questions.",
+  },
+];
+
 export default function AboutPage() {
   return (
-    <div className="mx-auto max-w-2xl px-5 pb-10 pt-6">
-      <header>
-        <h1 className="text-4xl font-semibold leading-tight sm:text-5xl">Theorems and Threads</h1>
-        <p className="mt-4 text-xl leading-relaxed text-muted">
+    <div className="mx-auto max-w-5xl px-6 pb-16 pt-12 sm:pt-16">
+      <header className="border-b border-line pb-12">
+        <div className="flex items-baseline justify-between">
+          <p className="font-sans text-xs font-semibold uppercase tracking-[0.22em] text-accent">
+            Author · {SITE.author}
+          </p>
+          <span className="font-sans text-xs uppercase tracking-[0.2em] text-muted">
+            Mathematics &amp; Statistics
+          </span>
+        </div>
+
+        <h1 className="mt-5 text-5xl font-normal italic leading-[1.08] tracking-tight sm:text-6xl">
+          Theorems &amp; Threads
+        </h1>
+        <p className="mt-5 max-w-2xl text-xl leading-relaxed text-muted">
           An open, think-out-loud blog of ideas, observations, mathematical tidbits, and questions that resist
           simple answers.
         </p>
-        <p className="mt-4 font-sans text-xs uppercase tracking-wide text-muted">
-          Author: {SITE.author} · Mathematics &amp; statistics geek
-        </p>
       </header>
 
-      <div className="prose prose-lg mt-10 max-w-none">
+      <div className="prose prose-lg mt-12 max-w-3xl">
         <blockquote>
           <p>
             Hi! I&apos;m {SITE.author}, a mathematics/statistics geek with an interest in uncovering the mysteries
@@ -62,43 +111,52 @@ export default function AboutPage() {
           </p>
           <p>— {SITE.author}</p>
         </blockquote>
+      </div>
 
-        <h2>The anatomy of Theorems and Threads</h2>
-        <ol>
-          <li>
-            <strong>Rigorous proofs &amp; lemmas.</strong> Unexpected discoveries in non-Euclidean geometry,
-            high-dimensional probability, spectral theory, and pure algebra—fully rendered with LaTeX precision.
-          </li>
-          <li>
-            <strong>Stochastic &amp; statistical musings.</strong> Algorithmic Kolmogorov complexity, Monte Carlo
-            error limits, stochastic resonance, and the fuzzy boundary between determinism and true randomness.
-          </li>
-          <li>
-            <strong>Philosophical inquiries.</strong> Epistemology, synthetic foundations of logic, structural
-            category theory, and discussions touching on the broader relationships between mathematics and reality.
-          </li>
-          <li>
-            <strong>Tossing around ideas.</strong> Curiosities, sparks noticed while reading, and informal thinking
-            out loud on topics that deserve further exploration or remain beautiful mysteries.
-          </li>
-        </ol>
+      {/* Unboxed numbered editorial anatomy */}
+      <section className="mt-16 border-t border-line pt-12">
+        <div className="flex items-baseline justify-between">
+          <h2 className="text-3xl font-normal tracking-tight sm:text-4xl">
+            The anatomy of Theorems &amp; Threads
+          </h2>
+          <span className="font-sans text-xs uppercase tracking-[0.2em] text-muted">04 Pillars</span>
+        </div>
 
-        <h2>The idea lifecycle: evolution, stasis &amp; abandonment</h2>
-        <ul>
-          <li>
-            <strong>Stage A: Spark &amp; sketch.</strong> A tidbit noticed while reading or an odd statistical
-            property.
-          </li>
-          <li>
-            <strong>Stage B: Thinking out loud.</strong> Tossing ideas around, numerical simulation, and informal
-            notes.
-          </li>
-          <li>
-            <strong>Stage C: Long-form post or perpetual puzzle.</strong> Some evolve into longer posts; others
-            remain open questions.
-          </li>
+        <ul className="mt-8 divide-y divide-line border-t border-line">
+          {PILLARS.map((pillar) => (
+            <li
+              key={pillar.num}
+              className="grid gap-3 py-7 sm:grid-cols-12 sm:items-baseline sm:gap-8"
+            >
+              <span className="font-sans text-xs font-semibold tracking-[0.2em] text-accent sm:col-span-2">
+                {pillar.num}
+              </span>
+              <h3 className="text-xl font-medium sm:col-span-4">{pillar.title}</h3>
+              <p className="text-base leading-relaxed text-muted sm:col-span-6">{pillar.body}</p>
+            </li>
+          ))}
         </ul>
+      </section>
 
+      {/* Open 3-column lifecycle */}
+      <section className="mt-16 border-t border-line pt-12">
+        <h2 className="text-3xl font-normal tracking-tight sm:text-4xl">
+          The idea lifecycle
+        </h2>
+        <div className="mt-8 grid gap-8 sm:grid-cols-3">
+          {STAGES.map((item) => (
+            <div key={item.stage} className="border-t border-line pt-5">
+              <span className="font-sans text-xs font-semibold uppercase tracking-[0.18em] text-sage">
+                {item.stage}
+              </span>
+              <h3 className="mt-2.5 text-xl font-medium">{item.title}</h3>
+              <p className="mt-2 text-base leading-relaxed text-muted">{item.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <div className="prose prose-lg mt-16 max-w-3xl">
         <h2>Under the hood</h2>
         <p>
           Built with Next.js 14, TypeScript, Tailwind CSS, and KaTeX. All essays are stored locally without
@@ -106,11 +164,15 @@ export default function AboutPage() {
         </p>
       </div>
 
-      <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-6 font-sans text-sm">
-        <Link href="/" className="font-medium text-accent hover:underline">
-          Explore {SITE.author}&apos;s posts &amp; musings →
+      <div className="mt-14 flex flex-wrap items-center justify-between gap-4 border-t border-line pt-8 font-sans text-sm">
+        <Link
+          href="/"
+          className="editorial-pill inline-flex items-center gap-2 rounded-full px-6 py-3 font-medium"
+        >
+          <span>Explore {SITE.author}&apos;s essays</span>
+          <span aria-hidden>›</span>
         </Link>
-        <Link href="/" className="text-muted transition-colors hover:text-ink">
+        <Link href="/" className="editorial-link text-muted transition-colors hover:text-ink">
           Return to homepage
         </Link>
       </div>

@@ -16,6 +16,7 @@ const config: Config = {
         muted: "var(--muted)",
         line: "var(--line)",
         accent: "var(--accent)",
+        sage: "var(--sage)",
       },
       fontFamily: {
         serif: ["Newsreader", "Georgia", "Cambria", "serif"],
