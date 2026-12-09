@@ -213,3 +213,11 @@ body {
   overflow-y: hidden;
   padding: 0.5rem 0;
 }
+
+/* Editorial article figures */
+.prose img {
+  margin: 2rem auto;
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--card);
+}
